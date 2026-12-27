@@ -1,0 +1,2 @@
+certificates verified: 86 nodes (> 2^32), leaves checked by trial division <= 4294967296
+roots verified: 40 (chain primes p_64..p_89 and the 14 good companions q=(p+1)/2)

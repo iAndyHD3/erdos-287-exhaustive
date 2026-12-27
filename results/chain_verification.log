@@ -1,0 +1,9 @@
+chain length: 89
+first prime: 13, last prime: 618970019642649975912213541
+certified Pocklington nodes (>2^32): 86
+chain entries above 2^64: 26 (all Pocklington-certified)
+chain conditions verified (unconditional): True
+covered M interval: [14, 1237940039285299951824427079]
+n_1 > (2*p_m - 3)/e^2 = 1.6753696584662e+26
+exact floor via rational e^2 enclosure: 167536965846619511818703513
+n_1 >= 167536965846619511818703514 for any counterexample with n_1 >= 12
