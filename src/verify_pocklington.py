@@ -94,7 +94,7 @@ def verify_file(path=None, verbose=True):
 
     roots = []
     for root in data["roots"]:
-        p = int(root["p"]) if isinstance(root, dict) else root
+        p = int(root["p"] if isinstance(root, dict) else root)
         if p not in verified:
             raise ValueError(f"root {p} is not certified")
         roots.append(p)
