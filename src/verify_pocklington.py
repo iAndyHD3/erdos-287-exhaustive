@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Independent verifier for results/pocklington_chain_cert.json.
+"""Independent verifier for results/pocklington_roots.json and the three
+results/pocklington_cert_part*.json files (or another results directory).
 
 Uses only the Python standard library (no sympy).  For every stored p it
 checks the complete factorization p-1 = prod q^e, checks that each prime
@@ -22,7 +23,9 @@ import sys
 from pathlib import Path
 
 LIMIT = 1 << 32
-DEFAULT = Path(__file__).resolve().parent.parent / "results" / "pocklington_chain_cert.json"
+DEFAULT_DIR = Path(__file__).resolve().parent.parent / "results"
+ROOTS_NAME = "pocklington_roots.json"
+PART_NAMES = tuple(f"pocklington_cert_part{i}.json" for i in (1, 2, 3))
 
 
 def is_prime_trial(n):
@@ -38,8 +41,13 @@ def is_prime_trial(n):
     return True
 
 
-def verify_file(path, verbose=True):
-    data = json.loads(Path(path).read_text())
+def verify_file(path=None, verbose=True):
+    directory = Path(path) if path is not None else DEFAULT_DIR
+    roots_data = json.loads((directory / ROOTS_NAME).read_text())
+    certs = []
+    for name in PART_NAMES:
+        certs.extend(json.loads((directory / name).read_text())["certificates"])
+    data = {"roots": roots_data["roots"], "certificates": certs}
     nodes = {}
     for cert in data["certificates"]:
         p = int(cert["p"])
@@ -86,7 +94,7 @@ def verify_file(path, verbose=True):
 
     roots = []
     for root in data["roots"]:
-        p = int(root["p"] if isinstance(root, dict) else root)
+        p = int(root["p"]) if isinstance(root, dict) else root
         if p not in verified:
             raise ValueError(f"root {p} is not certified")
         roots.append(p)
@@ -100,7 +108,7 @@ def verify_file(path, verbose=True):
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
+    path = sys.argv[1] if len(sys.argv) > 1 else None
     try:
         verify_file(path)
     except Exception as exc:  # noqa: BLE001 - report any verification failure

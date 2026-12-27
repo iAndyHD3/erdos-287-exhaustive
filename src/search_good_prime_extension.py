@@ -14,8 +14,9 @@ A prime p is good when (p-1)/2 or (p+1)/2 is prime.  Starting from the May
 
 Screening uses sympy.isprime (BPSW above 2^64).  This script only finds
 candidates and measures the search cost; primality is proved by the complete
-Pocklington certificates in results/pocklington_chain_cert.json, checked
-independently by src/verify_pocklington.py.
+Pocklington certificates in results/pocklington_roots.json and
+results/pocklington_cert_part*.json, checked independently by
+src/verify_pocklington.py.
 """
 import json
 import time
