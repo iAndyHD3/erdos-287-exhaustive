@@ -4,7 +4,7 @@ Last updated: 2026-12-27 (session 2: unconditional chain extension).
 
 ## 1. Problem and goal
 
-**Erdős Problem #287** (ErdE�s 1950, Mat. Lapok 1, p. 194; Erdős–Graham 1980,
+**Erdős Problem #287** (Erdős 1950, Mat. Lapok 1, p. 194; Erdős–Graham 1980,
 pp. 33–34; Guy 1991, 91:17; Várallyai 1999, 1.15). For distinct integers
 \(1<n_1<\cdots<n_k\) with \(\sum_{i=1}^k1/n_i=1\), must
 \(\max_i(n_{i+1}-n_i)\ge3\)? The example \(1=1/2+1/3+1/6\) shows 3 is best
