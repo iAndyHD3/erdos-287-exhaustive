@@ -15,8 +15,9 @@ Primality is now unconditional:
   * every prime < 2^64 is checked by deterministic Miller-Rabin with the
     seven bases below (valid for all n < 2^64);
   * every prime > 2^64 is checked by complete recursive Pocklington
-    certificates in results/pocklington_chain_cert.json, verified with only
-    pow, gcd and trial division by src/verify_pocklington.py.
+    certificates in results/pocklington_roots.json and
+    results/pocklington_cert_part*.json, verified with only pow, gcd and
+    trial division by src/verify_pocklington.py.
 The numerical bound is checked with exact rational enclosures for e^2.
 """
 from fractions import Fraction
@@ -97,9 +98,9 @@ def e2_bounds(n_terms=300):
 
 
 def main():
-    cert_path = Path(__file__).resolve().parent.parent / "results" / "pocklington_chain_cert.json"
+    cert_dir = Path(__file__).resolve().parent.parent / "results"
     try:
-        verified_nodes, _ = verify_file(cert_path, verbose=False)
+        verified_nodes, _ = verify_file(cert_dir, verbose=False)
     except Exception as exc:  # noqa: BLE001
         print("CERTIFICATE FAILURE:", exc)
         return 1
