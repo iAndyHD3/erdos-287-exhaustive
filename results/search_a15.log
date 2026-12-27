@@ -1,0 +1,18 @@
+a=2 nodes=4 cands=0
+a=3 nodes=24 cands=0
+a=4 nodes=138 cands=0
+a=5 nodes=727 cands=0
+a=6 nodes=3951 cands=0
+a=7 nodes=21590 cands=0
+a=8 nodes=118416 cands=0
+a=9 nodes=650735 cands=0
+a=10 nodes=3581301 cands=0
+a=11 nodes=19731772 cands=0
+a=12 nodes=108799930 cands=4
+a=13 nodes=600267343 cands=23
+a=14 nodes=3313311036 cands=106
+a=15 nodes=18295222465 cands=543
+
+real	3m51.476s
+user	3m51.467s
+sys	0m0.004s

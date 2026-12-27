@@ -1,0 +1,23 @@
+table (a, nodes, cands):
+  (2, 4, 0)
+  (3, 24, 0)
+  (4, 138, 0)
+  (5, 727, 0)
+  (6, 3951, 0)
+  (7, 21590, 0)
+  (8, 118416, 0)
+  (9, 650735, 0)
+  (10, 3581301, 0)
+  (11, 19731772, 0)
+  (12, 108799930, 4)
+  (13, 600267343, 23)
+  (14, 3313311036, 106)
+  (15, 18295222465, 543)
+sum nodes = 22341709432
+sum cands (log) = 676
+candidates checked = 676 exact = 0
+closest |sum-1| = 2697727/5122755874363327200 approx 5.266163499027332e-13
+sum-1 is negative? True
+closest path = [15, 16, 17, 18, 19, 21, 23, 25, 27, 28, 30, 31, 32, 33, 35, 36, 38, 40, 42, 44, 46, 47, 49, 51, 53, 55, 57, 59, 60, 62, 63, 65]
+
+Note: results/candidates_a15.txt (676 lines) is regenerated exactly by the command in README.md; it is omitted from git for size.
