@@ -6,13 +6,10 @@ a=6 nodes=3951 cands=0
 a=7 nodes=21590 cands=0
 a=8 nodes=118416 cands=0
 a=9 nodes=650735 cands=0
-a=10 nodes=3581301 cands=0
-a=11 nodes=19731772 cands=0
-a=12 nodes=108799930 cands=4
-a=13 nodes=600267343 cands=23
-a=14 nodes=3313311036 cands=106
-a=15 nodes=18295222465 cands=543
-
-real	3m51.476s
-user	3m51.467s
-sys	0m0.004s
+a=10 nodes=3581303 cands=0
+a=11 nodes=19731787 cands=2
+a=12 nodes=108800036 cands=10
+a=13 nodes=600267886 cands=67
+a=14 nodes=3313314788 cands=422
+a=15 nodes=18295243731 cands=2316
+real	219.668 s
