@@ -61,7 +61,7 @@ def main():
         s = sum(Fraction(1, x) for x in p)
         if not struct:
             invalid += 1
-            print("INVALID-STRUCTURE2, p)
+            print("INVALID-STRUCTURE", p)
         if s == 1:
             exact += 1
             print("EXACT-COUNTEREXAMPLE", p)
