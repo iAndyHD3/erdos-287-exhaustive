@@ -46,7 +46,6 @@ Germain primes in \([N,2N]\), which is open.
 ## Reproduce
 
 ```bash
-cd erdos287
 gcc -O3 -march=native -o src/search287 src/search287.c -lm
 ./src/search287 15 results/candidates_a15.txt | tee results/search_a15.log
 python3 src/verify_exact.py results/candidates_a15.txt
