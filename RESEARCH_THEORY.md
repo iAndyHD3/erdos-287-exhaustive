@@ -11,8 +11,7 @@ patterns for fixed endpoints, about \(21.6^a\) with \(s\approx6.39a\). Safe
 pruning reduces this; observed node ratio converges to \(\approx5.52\)
 (5.51 at \(a=11\), 5.523 at \(a=16\)). Thus \(a=17\) costs \(\sim5.5\times\),
 \(a=20\) \(\sim5{,}000\times\) the \(a=15\) work (about 10 days at \(10^8\)
-nodes/s). Reaching \(n_1>3.994\cdot10^{19}\) by exhaustive search is
-impossible.
+nodes/s). Reaching \(n_1\approx10^{26}\) by exhaustive search is impossible.
 
 **Lemma 4 (\(p\)-adic top layer).** If finite \(S\) has
 \(\sum_{n\in S}1/n\in\mathbb Z\), then for every prime \(p\) with
@@ -55,9 +54,26 @@ nonzero mod \(q\). Contradiction. ∎
 A good prime \(p\) rules out all \(M\) with \(p+1\le M\le2p-3\). A chain
 \(p_1=13<\cdots<p_m\) with \(p_{j+1}\le2p_j-3\) covers
 \(M\in[14,2p_m-3]\); with Lemma 5, a counterexample with \(n_1\ge12\) has
-\(n_1>(2p_m-3)/e^2\). For \(p_m=147573952589666836319\),
-\((2p_m-3)/e^2=39\,943\,925\,344\,138\,028\,688.844\ldots\), hence
-\(n_1\ge39\,943\,925\,344\,138\,028\,689\). Proving the full statement needs
-infinitely many good primes (a Sophie Germain-type hypothesis, open) or a new
-global obstruction; this is the real blockage, not computation.
+\(n_1>(2p_m-3)/e^2\).
 
+**Current certified endpoint.** The chain has been extended from \(p_{66}\) to
+\(p_{89}=618970019642649975912213541\) by 23 new good primes
+\(p_{67},\dots,p_{89}\). All primes above \(2^{64}\) are proved by complete
+recursive Pocklington certificates (`results/pocklington_roots.json` and
+`results/pocklington_cert_part*.json`, verified independently by
+`src/verify_pocklington.py`); primes below \(2^{64}\)
+use deterministic Miller-Rabin. Exact rational bounds for \(e^2\) give
+\[
+(2p_{89}-3)/e^2=167\,536\,965\,846\,619\,511\,818\,703\,513.5\ldots,
+\]
+so unconditionally \(n_1\ge167\,536\,965\,846\,619\,511\,818\,703\,514\) and
+\(M\le1\,237\,940\,039\,285\,299\,951\,824\,427\,079\). The old endpoint
+\(p_{66}=147573952589666836319\) gives
+\(n_1\ge39\,943\,925\,344\,138\,028\,689\), now also unconditional. The
+doubling threshold was reached at \(p_{68}=295147905179333676347\)
+(\(n_1\ge79\,887\,850\,688\,276\,058\,383\)).
+
+The full statement still needs infinitely many good primes in dyadic
+intervals (a Sophie Germain-type hypothesis, open) or a new global
+obstruction; this is the real blockage, not this finite computation. Details
+of the extension, cost and novelty check are in `RESEARCH_EXTENSION.md`.
