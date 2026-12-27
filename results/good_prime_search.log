@@ -9,14 +9,14 @@
       "p": 295147905179333672267,
       "q": 147573952589666836133,
       "scanned_odd_integers": 185,
-      "wall_seconds": 0.0018
+      "wall_seconds": 0.0024
     },
     {
       "label": "p_68",
       "p": 295147905179333676347,
       "q": 147573952589666838173,
       "scanned_odd_integers": 2040,
-      "wall_seconds": 0.017
+      "wall_seconds": 0.0287
     },
     {
       "label": "p_69",
@@ -30,144 +30,144 @@
       "p": 1180591620717334703377,
       "q": 590295810358667351689,
       "scanned_odd_integers": 108,
-      "wall_seconds": 0.0011
+      "wall_seconds": 0.001
     },
     {
       "label": "p_71",
       "p": 2361183241434669403573,
       "q": 1180591620717334701787,
       "scanned_odd_integers": 1590,
-      "wall_seconds": 0.0133
+      "wall_seconds": 0.0123
     },
     {
       "label": "p_72",
       "p": 4722366482869338806423,
       "q": 2361183241434669403211,
       "scanned_odd_integers": 361,
-      "wall_seconds": 0.0034
+      "wall_seconds": 0.0031
     },
     {
       "label": "p_73",
       "p": 9444732965738677612463,
       "q": 4722366482869338806231,
       "scanned_odd_integers": 191,
-      "wall_seconds": 0.0023
+      "wall_seconds": 0.0019
     },
     {
       "label": "p_74",
       "p": 18889465931477355223993,
       "q": 9444732965738677611997,
       "scanned_odd_integers": 466,
-      "wall_seconds": 0.004
+      "wall_seconds": 0.0059
     },
     {
       "label": "p_75",
       "p": 37778931862954710444997,
       "q": 18889465931477355222499,
       "scanned_odd_integers": 1494,
-      "wall_seconds": 0.0139
+      "wall_seconds": 0.0175
     },
     {
       "label": "p_76",
       "p": 75557863725909420888863,
       "q": 37778931862954710444431,
       "scanned_odd_integers": 565,
-      "wall_seconds": 0.0051
+      "wall_seconds": 0.0187
     },
     {
       "label": "p_77",
       "p": 151115727451818841777453,
       "q": 75557863725909420888727,
       "scanned_odd_integers": 136,
-      "wall_seconds": 0.0015
+      "wall_seconds": 0.0026
     },
     {
       "label": "p_78",
       "p": 302231454903637683552959,
       "q": 151115727451818841776479,
       "scanned_odd_integers": 973,
-      "wall_seconds": 0.0095
+      "wall_seconds": 0.0255
     },
     {
       "label": "p_79",
       "p": 604462909807275367103053,
       "q": 302231454903637683551527,
       "scanned_odd_integers": 1432,
-      "wall_seconds": 0.013
+      "wall_seconds": 0.0337
     },
     {
       "label": "p_80",
       "p": 1208925819614550734204953,
       "q": 604462909807275367102477,
       "scanned_odd_integers": 576,
-      "wall_seconds": 0.0051
+      "wall_seconds": 0.014
     },
     {
       "label": "p_81",
       "p": 2417851639229101468408513,
       "q": 1208925819614550734204257,
       "scanned_odd_integers": 696,
-      "wall_seconds": 0.0068
+      "wall_seconds": 0.0181
     },
     {
       "label": "p_82",
       "p": 4835703278458202936816917,
       "q": 2417851639229101468408459,
       "scanned_odd_integers": 54,
-      "wall_seconds": 0.0005
+      "wall_seconds": 0.0012
     },
     {
       "label": "p_83",
       "p": 9671406556916405873633653,
       "q": 4835703278458202936816827,
       "scanned_odd_integers": 90,
-      "wall_seconds": 0.0007
+      "wall_seconds": 0.0022
     },
     {
       "label": "p_84",
       "p": 19342813113832811747257621,
       "q": 9671406556916405873628811,
       "scanned_odd_integers": 4842,
-      "wall_seconds": 0.0282
+      "wall_seconds": 0.0796
     },
     {
       "label": "p_85",
       "p": 38685626227665623494514999,
       "q": 19342813113832811747257499,
       "scanned_odd_integers": 121,
-      "wall_seconds": 0.0009
+      "wall_seconds": 0.0013
     },
     {
       "label": "p_86",
       "p": 77371252455331246989029533,
       "q": 38685626227665623494514767,
       "scanned_odd_integers": 232,
-      "wall_seconds": 0.0016
+      "wall_seconds": 0.0026
     },
     {
       "label": "p_87",
       "p": 154742504910662493978053963,
       "q": 77371252455331246989026981,
       "scanned_odd_integers": 2551,
-      "wall_seconds": 0.0189
+      "wall_seconds": 0.0511
     },
     {
       "label": "p_88",
       "p": 309485009821324987956107267,
       "q": 154742504910662493978053633,
       "scanned_odd_integers": 329,
-      "wall_seconds": 0.0037
+      "wall_seconds": 0.0043
     },
     {
       "label": "p_89",
       "p": 618970019642649975912213541,
       "q": 309485009821324987956106771,
       "scanned_odd_integers": 496,
-      "wall_seconds": 0.0055
+      "wall_seconds": 0.0071
     }
   ],
   "total_new_primes": 23,
   "total_scanned_odd_integers": 19976,
-  "total_search_wall_seconds": 0.1628,
+  "total_search_wall_seconds": 0.3398,
   "note": "Single-step doubling is impossible: floor((2p-3)/e^2)+1 >= 2*old first holds at odd p = 2p_m-3 = 295147905179333672635, which is divisible by 5. Two chain steps p_67, p_68 are therefore needed; p_69..p_89 then push the covered range further."
 }
