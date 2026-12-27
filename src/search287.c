@@ -74,4 +74,189 @@ static int mmax_for(int last, double R) {
 }
 
 static void put_cand(int depth, const int *path) {
-#ifde
+#ifdef _OPENMP
+#pragma omp critical
+#endif
+    {
+        fprintf(outc, "CAND");
+        for (int i = 0; i < depth; i++) fprintf(outc, " %d", path[i]);
+        fprintf(outc, "\n");
+    }
+}
+
+static void dfs(int last, double need, int depth, int *path,
+                long long *nodes, long long *cands) {
+    (*nodes)++;
+    if (need < -PRUNE) return;
+    if (fabs(need) <= RECORD) {
+        (*cands)++;
+        put_cand(depth, path);
+        return;
+    }
+    double R = need;
+    int Mm = mmax_for(last, R);
+    if (Mm > MAXM) Mm = MAXM;
+    for (int t = 1; t <= 2; t++) {
+        int nxt = last + t;
+        if (nxt > Mm) continue;
+        double maxadd = H[Mm] - H[nxt - 1];
+        if (maxadd + PRUNE < R) continue;
+        path[depth] = nxt;
+        dfs(nxt, need - 1.0 / nxt, depth + 1, path, nodes, cands);
+    }
+}
+
+/* Count nodes at depths 1..plen (root depth 1) of the unrestricted tree.
+   Children at depth plen+1 are task roots and are counted by dfs(). */
+static void preamble_dfs(int last, double need, int depth, int plen,
+                         int *path, long long *pnodes, long long *pcands) {
+    (*pnodes)++;
+    if (need < -PRUNE) return;
+    if (fabs(need) <= RECORD) { (*pcands)++; return; }
+    if (depth >= plen) return;
+    double R = need;
+    int Mm = mmax_for(last, R);
+    if (Mm > MAXM) Mm = MAXM;
+    for (int t = 1; t <= 2; t++) {
+        int nxt = last + t;
+        if (nxt > Mm) continue;
+        double maxadd = H[Mm] - H[nxt - 1];
+        if (maxadd + PRUNE < R) continue;
+        path[depth] = nxt;
+        preamble_dfs(nxt, need - 1.0 / nxt, depth + 1, plen, path, pnodes, pcands);
+    }
+}
+
+/* Follow PATTERN from root a.  Returns depth of the task node (>0) if the
+   pattern path survives all pruning; 0 if it is pruned or terminates early.
+   The need/path arrays describe the reached node. */
+static int follow_pattern(int a, const char *pat, int plen,
+                          int *path, int *last_out, double *need_out) {
+    int last = a, depth = 1;
+    double need = TARGET - 1.0 / a;
+    path[0] = a;
+    if (need < -PRUNE || fabs(need) <= RECORD) return 0;
+    for (int i = 0; i < plen; i++) {
+        int Mm = mmax_for(last, need);
+        if (Mm > MAXM) Mm = MAXM;
+        int t = pat[i] - '0';
+        if (t != 1 && t != 2) return 0;
+        int nxt = last + t;
+        if (nxt > Mm) return 0;
+        double maxadd = H[Mm] - H[nxt - 1];
+        if (maxadd + PRUNE < need) return 0;
+        path[depth++] = nxt;
+        last = nxt;
+        need -= 1.0 / nxt;
+        if (i + 1 < plen && (need < -PRUNE || fabs(need) <= RECORD)) return 0;
+    }
+    *last_out = last;
+    *need_out = need;
+    return depth;
+}
+
+int main(int argc, char **argv) {
+    int A = argc > 1 ? atoi(argv[1]) : 15;
+    if (A > 79) {
+        fprintf(stderr, "A=%d exceeds the safe table range A<=79 (MAXM=590; TARGET=1)\n", A);
+        return 1;
+    }
+    outc = fopen(argc > 2 ? argv[2] : "results/candidates.txt", "w");
+    if (!outc) { perror("out"); return 1; }
+    TARGET = 1.0;
+    if (argc > 3) {
+        double p, q;
+        if (strchr(argv[3], '/')) {
+            if (sscanf(argv[3], "%lf/%lf", &p, &q) != 2 || q == 0) {
+                fprintf(stderr, "bad TARGET (expected p/q or number)\n");
+                return 1;
+            }
+            TARGET = p / q;
+        } else {
+            TARGET = atof(argv[3]);
+        }
+    }
+    int startA = argc > 4 ? atoi(argv[4]) : 2;
+    if (startA < 2) startA = 2;
+    const char *pat = argc > 5 ? argv[5] : NULL;
+    int plen = pat ? (int)strlen(pat) : 0;
+    MAXM = (int)(10.0 * A) + 10;
+    if (MAXM > 590) MAXM = 590;
+    H[0] = 0.0;
+    for (int i = 1; i <= MAXM; i++) H[i] = H[i - 1] + 1.0 / i;
+    for (int last = 1; last <= MAXM; last++) {
+        V[last][0] = 0.0;
+        int k = (MAXM - last) / 2;
+        for (int j = 1; j <= k; j++)
+            V[last][j] = V[last][j - 1] + 1.0 / (last + 2 * j);
+    }
+    for (int a = startA; a <= A; a++) {
+        if (pat) {
+            int path[600];
+            memset(path, 0, sizeof(path));
+            long long pnodes = 0, pcands = 0;
+            preamble_dfs(a, TARGET - 1.0 / a, 1, plen, path, &pnodes, &pcands);
+            if (pcands > 0) {
+                fprintf(stderr, "PATTERN mode error: a=%d has %lld candidate(s) ending at depth <= pattern length %d; split mode cannot represent preamble candidates; use unrestricted mode\n", a, pcands, plen);
+                return 1;
+            }
+            int last = a; double need = 0.0;
+            int depth = follow_pattern(a, pat, plen, path, &last, &need);
+            long long nodes = 0, cands = 0;
+            if (depth > 0)
+                dfs(last, need, depth, path, &nodes, &cands);
+            printf("PATTERN %s a=%d preamble=%lld nodes=%lld cands=%lld\n",
+                   pat, a, pnodes, nodes, cands);
+            fflush(stdout);
+            continue;
+        }
+        long long nodes = 1, cands = 0;   /* root node [a] */
+        int path[600];
+        memset(path, 0, sizeof(path));
+        path[0] = a;
+        double need0 = TARGET - 1.0 / a;
+        if (need0 < -PRUNE) {
+            printf("a=%d nodes=%lld cands=%lld\n", a, nodes, cands);
+            fflush(stdout);
+            continue;
+        }
+        if (fabs(need0) <= RECORD) {
+            cands++;
+            fprintf(outc, "CAND %d\n", a);
+            printf("a=%d nodes=%lld cands=%lld\n", a, nodes, cands);
+            fflush(stdout);
+            continue;
+        }
+        int Mm = mmax_for(a, need0);
+        if (Mm > MAXM) Mm = MAXM;
+        int nxts[2], nt = 0;
+        for (int t = 1; t <= 2; t++) {
+            int nxt = a + t;
+            if (nxt > Mm) continue;
+            double maxadd = H[Mm] - H[nxt - 1];
+            if (maxadd + PRUNE < need0) continue;
+            nxts[nt++] = nxt;
+        }
+        long long task_nodes[2] = {0, 0}, task_cands[2] = {0, 0};
+#ifdef _OPENMP
+#pragma omp parallel for schedule(dynamic, 1) num_threads(2)
+#endif
+        for (int idx = 0; idx < nt; idx++) {
+            int nxt = nxts[idx];
+            int lpath[600];
+            memset(lpath, 0, sizeof(lpath));
+            lpath[0] = a;
+            lpath[1] = nxt;
+            dfs(nxt, need0 - 1.0 / nxt, 2, lpath,
+                &task_nodes[idx], &task_cands[idx]);
+        }
+        for (int idx = 0; idx < nt; idx++) {
+            nodes += task_nodes[idx];
+            cands += task_cands[idx];
+        }
+        printf("a=%d nodes=%lld cands=%lld\n", a, nodes, cands);
+        fflush(stdout);
+    }
+    fclose(outc);
+    return 0;
+}
