@@ -1,33 +1,30 @@
 #!/usr/bin/env python3
-"""Check the public "good-prime chain" certificate discussed on the
-erdosproblems.com #287 thread (May 2026) and recompute the resulting lower
-bound on n_1 for any counterexample.
+"""Verify the good-prime chain for Erdos Problem #287 and its rigorous bound.
 
-The chain is due to forum users (robertboy18, KentaKitamura and others) and is
-NOT a result of this project.  We verify it independently to compare our
-exhaustive n_1 <= 15 computation with the state of the art.
+The first 66 chain entries are from the public erdosproblems.com #287 thread
+(May 2026, robertboy18/catsflowers5544/KentaKitamura).  The 23 new certified
+entries p_67, ..., p_89 were found in this project (see
+src/search_good_prime_extension.py).  For n_1 >= 12, Lemma 5 gives
+2 n_1 <= M < e^2 n_1, and Lemma 6 shows that a good prime p covers all
+p+1 <= M <= 2p-3.  A chain p_1=13 < ... < p_m with p_{j+1} <= 2p_j-3
+therefore covers M <= 2 p_m - 3 and gives
 
-Definitions.  A prime p is "good" if (p-1)/2 or (p+1)/2 is prime.  If for
-n_1 >= 12 a counterexample has largest denominator M = n_k, then
-    2 n_1 <= M < e^2 n_1
-(see RESEARCH.md, Lemma 5).  A good prime p with p > M/2 + 1 and p < M forces
-one of p-1, p, p+1 to be a denominator; the p-adic top-layer obstruction rules
-out p, and the q-adic obstruction rules out p-1 and p+1 (where {p-1,p+1} contains
-2q with q prime), for q >= 7.  Hence every good prime p covers all
-    p + 1 <= M <= 2p - 3.
-A chain p_1=13 < p_2 < ... < p_m with p_{j+1} <= 2 p_j - 3 therefore covers
-every M in [14, 2 p_m - 3], giving
-    n_1 > (2 p_m - 3) / e^2
-for any counterexample with n_1 >= 12.
+    n_1 > (2 p_m - 3) / e^2.
 
-Primality testing note: entries below 2^64 use deterministic Miller-Rabin
-(sympy.isprime is deterministic there).  The last three entries exceed 2^64;
-sympy.isprime uses BPSW (probable prime, no known counterexample) for them.
-The forum thread reports Pocklington certificates for those three.  Thus the
-bound below is conditional on those certificates for the last three primes.
+Primality is now unconditional:
+  * every prime < 2^64 is checked by deterministic Miller-Rabin with the
+    seven bases below (valid for all n < 2^64);
+  * every prime > 2^64 is checked by complete recursive Pocklington
+    certificates in results/pocklington_chain_cert.json, verified with only
+    pow, gcd and trial division by src/verify_pocklington.py.
+The numerical bound is checked with exact rational enclosures for e^2.
 """
+from fractions import Fraction
+from math import factorial
+from pathlib import Path
 import sys
-import sympy as sp
+
+from verify_pocklington import verify_file
 
 CHAIN = [
     13, 23, 37, 61, 107, 193, 383, 757, 1487, 2963, 5879,
@@ -46,42 +43,123 @@ CHAIN = [
     3279511452685958219, 6559022905371915361, 13118045810743829821,
     18446744073709550147, 36893488147419100019, 73786976294837987927,
     147573952589666836319,
+    295147905179333672267, 295147905179333676347,
+    590295810358667351797, 1180591620717334703377,
+    2361183241434669403573, 4722366482869338806423,
+    9444732965738677612463, 18889465931477355223993,
+    37778931862954710444997, 75557863725909420888863,
+    151115727451818841777453, 302231454903637683552959,
+    604462909807275367103053, 1208925819614550734204953,
+    2417851639229101468408513, 4835703278458202936816917,
+    9671406556916405873633653, 19342813113832811747257621,
+    38685626227665623494514999, 77371252455331246989029533,
+    154742504910662493978053963, 309485009821324987956107267,
+    618970019642649975912213541,
 ]
 LIMIT64 = 1 << 64
+MR_BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
+
+
+def is_prime_mr64(n):
+    """Deterministic Miller-Rabin for n < 2^64 (seven-base theorem)."""
+    if n < 2:
+        return False
+    for p in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % p == 0:
+            return n == p
+    d = n - 1
+    s = 0
+    while d % 2 == 0:
+        s += 1
+        d //= 2
+    for a in MR_BASES:
+        if a % n == 0:
+            continue
+        x = pow(a, d, n)
+        if x == 1 or x == n - 1:
+            continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1:
+                break
+        else:
+            return False
+    return True
+
+
+def e2_bounds(n_terms=300):
+    """Rational lower/upper bounds for e^2 = sum_{k>=0} 2^k/k!."""
+    s = sum(Fraction(2 ** k, factorial(k)) for k in range(n_terms + 1))
+    # For k >= n_terms+1, term_{k+1}/term_k = 2/(k+1) <= 2/(n_terms+2).
+    first = Fraction(2 ** (n_terms + 1), factorial(n_terms + 1))
+    tail = first / (1 - Fraction(2, n_terms + 2))
+    return s, s + tail
 
 
 def main():
-    ok = True
+    cert_path = Path(__file__).resolve().parent.parent / "results" / "pocklington_chain_cert.json"
+    try:
+        verified_nodes, _ = verify_file(cert_path, verbose=False)
+    except Exception as exc:  # noqa: BLE001
+        print("CERTIFICATE FAILURE:", exc)
+        return 1
+
+    def certified_prime(n):
+        if n < LIMIT64:
+            return is_prime_mr64(n)
+        return n in verified_nodes
+
+    ok = CHAIN[0] == 13
+    if not ok:
+        print("CHAIN DOES NOT START AT 13:", CHAIN[0])
     n_over = 0
     for i, p in enumerate(CHAIN):
-        if p % 2 == 0 or not sp.isprime(p):
-            print("NOT PRIME:", p)
+        if p % 2 == 0 or not certified_prime(p):
+            print("NOT CERTIFIED PRIME:", p)
             ok = False
         q1 = (p - 1) // 2 if (p - 1) % 2 == 0 else None
         q2 = (p + 1) // 2 if (p + 1) % 2 == 0 else None
-        good = (q1 is not None and sp.isprime(q1)) or (q2 is not None and sp.isprime(q2))
+        good = (q1 is not None and certified_prime(q1)) or (q2 is not None and certified_prime(q2))
         if not good:
-            print("NOT GOOD:", p)
+            print("NOT GOOD PRIME:", p)
             ok = False
         if p > LIMIT64:
             n_over += 1
         if i + 1 < len(CHAIN):
             nxt = CHAIN[i + 1]
+            if nxt <= p:
+                print("CHAIN NOT STRICTLY INCREASING:", p, nxt)
+                ok = False
             if nxt > 2 * p - 3:
                 print("CHAIN GAP:", p, nxt, "max allowed", 2 * p - 3)
                 ok = False
+
     pm = CHAIN[-1]
-    import mpmath as mp
-    mp.mp.dps = 80
-    bound = (2 * pm - 3) / mp.e ** 2
-    bound_int = int(mp.floor(bound))
+    low_e2, high_e2 = e2_bounds()
+    # True value x = (2 pm - 3)/e^2 lies in ((2pm-3)/high_e2, (2pm-3)/low_e2).
+    lo = Fraction(2 * pm - 3, 1) / high_e2
+    hi = Fraction(2 * pm - 3, 1) / low_e2
+    fl_lo = lo.numerator // lo.denominator
+    fl_hi = hi.numerator // hi.denominator
+    if fl_lo != fl_hi:
+        print("ENCLOSURE TOO WIDE:", fl_lo, fl_hi)
+        return 1
+    exact_floor = fl_lo
+    bound_int = exact_floor + 1
+    # Direct inequality check: (2pm-3) > exact_floor * e^2 (using upper bound).
+    if not (Fraction(2 * pm - 3, 1) > exact_floor * high_e2):
+        print("RIGOROUS FLOOR CHECK FAILED")
+        return 1
+
     print(f"chain length: {len(CHAIN)}")
     print(f"first prime: {CHAIN[0]}, last prime: {pm}")
-    print(f"entries above 2^64 (BPSW probable prime only): {n_over}")
-    print(f"chain conditions verified: {ok}")
+    print(f"certified Pocklington nodes (>2^32): {len(verified_nodes)}")
+    print(f"chain entries above 2^64: {n_over} (all Pocklington-certified)")
+    print(f"chain conditions verified (unconditional): {ok}")
     print(f"covered M interval: [14, {2 * pm - 3}]")
-    print(f"n_1 > (2*p_m - 3)/e^2 = {mp.nstr(bound, 15)}")
-    print(f"n_1 >= {bound_int + 1} for any counterexample with n_1 >= 12")
+    print(f"n_1 > (2*p_m - 3)/e^2 = {float(lo):.15g}")
+    print(f"exact floor via rational e^2 enclosure: {exact_floor}")
+    print(f"n_1 >= {bound_int} for any counterexample with n_1 >= 12")
     return 0 if ok else 1
 
 
