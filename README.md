@@ -11,7 +11,7 @@ above \(2^{64}\)); Lean developments claim the gap bound up to largest
 denominator \(3.21\times10^{958}\) (Ramji) / \(3.74\times10^{60}\) (Pr_Huang),
 and a Hexagon preprint (Dec 2026) claims a finite reduction. This repository is
 a **reproducible computation and independent check**, not an advance; it was
-**not** submitted to erdosproblemaday.com. Details: `RESEARCH.md`, `SUBMISSION.md`.
+**not** submitted to erdosproblemaday.com. Details: `RESEARCH.md`, `RESEARCH_EVIDENCE.md`, `RESEARCH_THEORY.md`, `SUBMISSION.md`.
 
 ## Problem
 
@@ -43,7 +43,7 @@ Closest \(a=16\) near-miss:
 
 The open conjecture (all \(n_1\)) remains open. Growing \(n_1\) by exhaustive
 search costs \(\approx5.52^{n_1}\) nodes and cannot reach \(4\times10^{19}\);
-the real obstruction is the good-prime chain (Lemma 6 in `RESEARCH.md`).
+the real obstruction is the good-prime chain (Lemma 6 in `RESEARCH_THEORY.md`).
 
 ## Reproduce
 
@@ -84,7 +84,7 @@ Positive control: `./src/search287 4 /tmp/control.txt 13/12` must write
 Two independent adversarial reviews inspected the reduction, code, exact checks
 and novelty conclusion; their objections (documentation, one exact-bound
 inequality, PATTERN preamble guard, table cap) were fixed and are recorded in
-`RESEARCH.md` §7.
+`RESEARCH_EVIDENCE.md` §5.
 
 The problem and literature are not mine. Reduction, programs, checks,
 computation and report were produced in this project with AI assistance
