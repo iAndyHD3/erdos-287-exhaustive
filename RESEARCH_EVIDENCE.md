@@ -1,6 +1,6 @@
 # RESEARCH_EVIDENCE — Erdős Problem #287: experiments, reviews, status
 
-## 4. Experiments
+## 4. Experiments (session 1)
 
 Positive control: `./src/search287 4 /tmp/control.txt 13/12` writes
 `CAND 2 3 4`.
@@ -48,7 +48,7 @@ candidates, same candidate set as the full run.
 \(1+10^{-12}\) missed above-1 near misses in \((1+10^{-12},1+10^{-9})\), so it
 is not a full \(\pm10^{-9}\) window check, but "no exact solution" stands.
 
-## 5. Adversarial reviews
+## 5. Adversarial reviews (session 1)
 
 **First review (2026-12-27).** Independent sub-agent reproduced the old run
 byte-for-byte, re-derived Lemma 1, ran an independent enumerator, re-checked
@@ -63,51 +63,50 @@ control not executable: target argument tested.
 **Second review (after fixes).** Fresh sub-agent re-ran \(a=14\) and \(a=15\)
 (counts match), re-read all 17,101 candidates (0 exact, 0 invalid, 0
 duplicates), checked \(M_{\max}\), controls, exit codes, chain script and the
-64 \(a=16\) task files (preamble 63 + task nodes 101,050,756,453; 14,284
-candidates, same order as assembled file; minimum candidate length \(31>7\),
-no preamble candidate). It agreed the core result and novelty/submission
+64 \(a=16\) task files. It agreed the core result and novelty/submission
 conclusion. It could not re-run the full \(a=16\) split end-to-end within its
-time budget and did not re-fetch external URLs. Objections and fixes:
-1. [MEDIUM] exact chain bound off-by-one in four statements (`>` vs `>=`):
-   fixed to \(n_1\ge39\,943\,925\,344\,138\,028\,689\).
-2. [MEDIUM] PATTERN mode silently dropped preamble candidates (shown with
-   target \(13/12\), pattern `111`): now counts candidates and aborts with an
-   explicit error; \(a=16\) candidates have length \(\ge31>7\), so unaffected.
+time budget and did not re-fetch external URLs. Objections fixed:
+1. [MEDIUM] exact chain bound off-by-one (`>` vs `>=`): fixed to
+   \(n_1\ge39\,943\,925\,344\,138\,028\,689\) (now superseded by session 2).
+2. [MEDIUM] PATTERN mode silence on preamble candidates: now counts and aborts
+   explicitly; \(a=16\) candidates have length \(\ge31>7\), unaffected.
 3. [LOW–MED] Lemma 6 wording (`M<2p-2<4q`, mod-\(q\) step): fixed to
    \(M<2p-2\le4q\) and the precise \(6L\), \(L/q\) argument.
 4. [LOW] stale `check_contract.py` docstring: fixed.
 5. [LOW] placeholder/unpublished state: fixed and published.
 6. [LOW] silent `MAXM` cap: \(A>79\) now rejected explicitly.
 
-Remaining limits (full \(a=16\) not independently rerun; chain entries
-\(>2^{64}\) BPSW-only; external URLs not re-fetched) are documented, not open
-mathematical objections.
+## 6. Session 2: unconditional certificates and chain extension
 
-## 6. Theory (summary; full proofs in `RESEARCH_THEORY.md`)
+Full details are in `RESEARCH_EXTENSION.md`. Summary:
 
-For even \(M=a+2k\), \(B(a,M)=\frac12\ln(M/a)+O(1/a)\), so
-\(M_{\max}(a)=e^2a(1+O(1/a))\) (ratio 6.75 at \(a=16\); limit \(e^2\)).
-Gap-\(\{1,2\}\) sets of width \(s\approx6.39a\) give about \(21.6^a\)
-patterns; observed node ratio converges to \(\approx5.52\) (5.523 at
-\(a=16\)), so \(a=20\) costs about 10 days at \(10^8\) nodes/s and reaching
-\(n_1>3.994\cdot10^{19}\) by exhaustive search is impossible.
-
-* **Lemma 4 (\(p\)-adic top layer).** If \(\sum_{n\in S}1/n\in\mathbb Z\),
-  no prime \(p\) has a unique element of maximal \(v_p\)-valuation in \(S\).
-* **Lemma 5.** For \(n_1\ge12\) and gaps in \(\{1,2\}\):
-  \(2n_1\le M<e^2n_1\).
-* **Lemma 6 (good primes).** If \(n_1\ge12\), \(p\in(M/2+1,M)\) is prime
-  and \((p-1)/2\) or \((p+1)/2\) is prime, no admissible set exists.
-  Hence a good-prime chain \(p_1=13<\cdots<p_m\) with
-  \(p_{j+1}\le2p_j-3\) covers \(M\le2p_m-3\); with Lemma 5,
-  \(n_1>(2p_m-3)/e^2\). For \(p_m=147573952589666836319\) this gives
-  \(n_1\ge39\,943\,925\,344\,138\,028\,689\) (Pocklington
-  certificates for the last three primes are reported on the forum; our
-  script verifies them as BPSW probable primes only).
-
-The full statement would need infinitely many such good primes (Sophie
-Germain-type, open) or a new global obstruction; this is the real blockage,
-not computation.
+* Complete recursive Pocklington certificates (`src/make_pocklington_cert.py`,
+  `results/pocklington_roots.json` + `results/pocklington_cert_part{1,2,3}.json`,
+  86 nodes \(>2^{32}\), 40 roots, 8,203 bytes, 0.34 s) now prove the three old chain primes \(>2^{64}\)
+  unconditionally, plus the 23 new chain primes \(p_{67},\dots,p_{89}\) and
+  their 14 companions \(q=(p+1)/2\).
+* Independent standard-library verifier `src/verify_pocklington.py` checks
+  factorization completeness, leaf trial division, recursive Pocklington
+  congruences and roots in 0.13 s; it rejects tampered certificates.
+* Deterministic Miller-Rabin below \(2^{64}\), certified nodes above, and
+  exact rational enclosures for \(e^2\) in `src/verify_chain_forum.py` give
+  chain length 89, \(p_{89}=618970019642649975912213541\),
+  \(M\le1\,237\,940\,039\,285\,299\,951\,824\,427\,079\), and
+  \(n_1\ge167\,536\,965\,846\,619\,511\,818\,703\,514\) unconditionally.
+* Search cost (`src/search_good_prime_extension.py`): 23 new primes,
+  19,976 odd integers screened, 0.19–0.34 s across runs (recorded log 0.34 s);
+  total search+certification+verification
+  under 1 s. Single-step doubling is impossible (the threshold is
+  \(2p_{66}-3\), divisible by 5); \(p_{68}=295147905179333676347\) first
+  reaches the double \(79\,887\,850\,688\,276\,058\,383\); \(p_{69},\dots,p_{89}\)
+  push the range a further factor \(4.19\cdot10^6\).
+* Novelty: spot checks (thread as fetched; exact web searches for \(p_{67},p_{68}\)
+  only) did not find these primes. Public pending Lean claims from below
+  (\(M\le3.74\cdot10^{60}\), \(M\le3.21\cdot10^{958}\)) dominate this finite
+  range; the Wang interval near \(10^{1096}\) does not by itself exclude
+  smaller \(M\). The method is known: not a new frontier result; no submission.
+  Session 2 adversarial review found no mathematical error and all eight
+  objections were fixed; details in `RESEARCH_EXTENSION.md` §4.
 
 ## 7. Failed attempts and lessons
 
@@ -125,24 +124,28 @@ not computation.
    single-threaded earlier); do not rely on threads for large gains.
 7. Extending \(n_1\) by brute force is the wrong strategy: the chain already
    covers \(n_1<3.994\cdot10^{19}\). The project stops at \(a=16\).
-8. Certified primality above \(2^{64}\): PARI/GP/Sage unavailable; sympy gives
-   BPSW probable primes only. Pocklington/ECPP checks for the last three chain
-   primes remain an open verification item.
+8. Certified primality above \(2^{64}\): resolved in session 2 with complete
+   recursive Pocklington certificates and an independent verifier.
+9. Pushing the chain by brute force is cheap per step (search ~2000 odd
+   integers; factorization ~0.3 s for 86 nodes up to 89 bits), but remains a
+   finite bound dominated by public Lean claims; it cannot prove the full
+   statement without infinitely many good primes or a new global obstruction.
 
 ## 8. Status and next steps
 
-Established (subject to reviewed code): Lemmas 1–3; no counterexample with
-\(n_1\le15\) or \(a=16\) (101,050,756,516 nodes, 14,284 candidates, 0 exact,
-closest \(8.13\cdot10^{-15}\) below 1). Not established: novelty (no),
-anything about \(n_1\ge17\) beyond the standard chain argument, full
-conjecture, certified primality above \(2^{64}\), asymptotic densities.
-Next: (1) certify the three chain primes \(>2^{64}\) with Pocklington/ECPP
-(still a finite bound); (2) extend the good-prime chain by certified good
-primes in \((p_m,2p_m-3)\), each step roughly doubling the covered \(M\)-range;
-(3) for the full statement, prove infinitely many good primes in dyadic
-intervals (open) or find a new global obstruction; (4) p-adic forced-skip
-pruning could make \(a=17/18\) feasible but is dominated by (2). No submission
-was sent.
+Unconditionally established (subject to session 2 review): Lemmas 1–6; no
+counterexample with \(n_1\le15\) or \(a=16\); full 89-entry good-prime chain,
+covering \(M\le1.238\cdot10^{27}\), hence \(n_1\ge1.675\cdot10^{26}\) for any
+counterexample with \(n_1\ge12\); old 66-entry bound
+\(n_1\ge3.994\cdot10^{19}\) now unconditional; doubling reached at \(p_{68}\).
+Not established: novelty/frontier advance (no; public pending from-below Lean
+claims up to \(M\le3.21\cdot10^{958}\) dominate), full conjecture, asymptotic
+densities. Next: (1) exceed public finite bounds (even \(M>3.74\cdot10^{60}\)
+requires a certified chain to \(p\sim10^{60}\), far beyond a hand certificate;
+formal verification or a new method is needed);
+(2) full statement: infinitely many good primes in dyadic intervals (open,
+Sophie Germain-type) or a new global obstruction; (3) independent review of
+the new certificates (session 2). No submission was sent.
 
 ## 9. References
 
