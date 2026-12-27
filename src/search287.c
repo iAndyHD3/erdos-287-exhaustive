@@ -74,10 +74,4 @@ static int mmax_for(int last, double R) {
 }
 
 static void put_cand(int depth, const int *path) {
-#ifdef _OPENMP
-#pragma omp critical
-#endif
-    {
-        fprintf(outc, "CAND");
-        for (int i = 0; i < depth; i++) fprintf(outc, " %d", path[i]);
-    
+#ifde
