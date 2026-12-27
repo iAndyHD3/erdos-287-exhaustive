@@ -70,7 +70,9 @@ ROOTS = [
     ("q_86", 38685626227665623494514767),
     ("q_89", 309485009821324987956106771),
 ]
-OUT = Path(__file__).resolve().parent.parent / "results" / "pocklington_chain_cert.json"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
+ROOTS_FILE = RESULTS / "pocklington_roots.json"
+PART_FILES = [RESULTS / f"pocklington_cert_part{i}.json" for i in (1, 2, 3)]
 
 
 def find_witness(n, factors):
@@ -111,18 +113,19 @@ def main():
     for _, p in ROOTS:
         visit(p)
 
-    data = {
-        # compact keys: roots are chain primes p_64..p_89 plus the 14 good
-        # companions q=(p+1)/2 for p == 1 (mod 4); f = factorization of p-1,
-        # w = Pocklington witness.  Leaves <= 2^32 are checked by trial
-        # division in verify_pocklington.py.
-        "roots": [p for _, p in ROOTS],
-        "certificates": [nodes[p] for p in sorted(nodes)],
-    }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    # compact keys: roots are chain primes p_64..p_89 plus the 14 good
+    # companions q=(p+1)/2 for p == 1 (mod 4); f = factorization of p-1,
+    # w = Pocklington witness.  Leaves <= 2^32 are checked by trial
+    # division in verify_pocklington.py.  The certificates are split into
+    # three small files so they are easy to inspect and copy.
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    ROOTS_FILE.write_text(json.dumps({"roots": [p for _, p in ROOTS]}, separators=(",", ":")) + "\n")
+    certs = [nodes[p] for p in sorted(nodes)]
+    for idx, path in enumerate(PART_FILES):
+        part = certs[idx::len(PART_FILES)]
+        path.write_text(json.dumps({"certificates": part}, separators=(",", ":")) + "\n")
     print(f"nodes {len(nodes)}, roots {len(ROOTS)}, factor_time {factor_time:.4f}s, "
-          f"total_time {time.time() - t0:.4f}s, written {OUT}")
+          f"total_time {time.time() - t0:.4f}s, written {ROOTS_FILE.name} and 3 part files")
 
 
 if __name__ == "__main__":
