@@ -43,4 +43,16 @@ def run(A):
                 if s + Fraction(1, nxt) > 1:
                     continue
                 dfs(nxt, s + Fraction(1, nxt), depth + 1)
-        dfs(a, Fraction#Â’Â¢F÷FÅöæöFW2³ÒæöFW0¢&–çB†b&×¶ÒÖÖƒ×´Ö×ÒæöFW3×¶æöFW7Ò6öÇWF–öç3×¶ÆVâ‡6öÇ2—Ò"ÂfÇW6ƒÕG'VR¢–b6öÇ3 ¢&–çB‚$dõTäB4ôÅUD”ôâBÒ"ÂÂ6öÇ2¢&WGW&âfÇ6P¢&–çB‚%DõDÂæöFW2"ÂF÷FÅöæöFW2¢&WGW&âG'VP ¦–bõöæÖUõòÓÒ%õöÖ–åõò# ¢Ò–çB‡7—2æ&we³Ò’–bÆVâ‡7—2æ&wb’âVÇ6R€¢ö²Ò'Vâ„¢&–çB‚%$U5TÅC¢"Â&æò6÷VçFW&W†×ÆR"–bö²VÇ6R$4õTåDU$U„ÕÄRdõTäB"
+        dfs(a, Fraction(1, a), 1)
+        total_nodes += nodes
+        print(f"a={a} Mmax={Mm} nodes={nodes} solutions={len(sols)}", flush=True)
+        if sols:
+            print("FOUND SOLUTION at a=", a, sols)
+            return False
+    print("TOTAL nodes", total_nodes)
+    return True
+
+if __name__ == "__main__":
+    A = int(sys.argv[1]) if len(sys.argv) > 1 else 8
+    ok = run(A)
+    print("RESULT:", "no counterexample" if ok else "COUNTEREXAMPLE FOUND")
